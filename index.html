@@ -34,16 +34,16 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 const {useState,useEffect,useLayoutEffect,useRef}=React,html=htm.bind(React.createElement);
 gsap.registerPlugin(ScrollTrigger);
 let L=null;const $=id=>document.getElementById(id);
-const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n); /* change currency here */
+const money=n=>new Intl.NumberFormat('en-India',{style:'currency',currency:'INR'}).format(n); /* change currency here */
 /* PRODUCTS: add image URLs to img:[...]. Empty = placeholder. Swap for Shopify Storefront API data later. */
 const col={n:['Ink','#1f2a4a'],k:['Black','#161616'],w:['White','#f2f2f0'],s:['Sand','#cdb99c'],b:['Blue','#8da5c8']};
 const P=[
-{h:'muria-vest',n:'Muria Vest',p:12.99,c:'Vests',t:'New',cl:[col.n,col.k],img:['images/p-1.jpg']},
-{h:'morae-shirt',n:'Morae Shirt',p:25.99,c:'Shirts',t:'New',cl:[col.w,col.s],img:['images/p-2.jpg',]},
-{h:'mavi-vest',n:'Mavi Vest',p:12.99,c:'Vests',t:'',cl:[col.k,col.n],img:['images/p-3.jpg']},
-{h:'matea-shirt',n:'Matea Shirt',p:22.99,c:'Shirts',t:'',cl:[col.s,col.w],img:['images/p-4.jpg']},
-{h:'monia-dress',n:'Monia Dress',p:17.99,c:'Dresses',t:'New',cl:[col.s,col.k],img:['images/p-5.jpg']},
-{h:'maeve-shirt',n:'Maeve Shirt',p:32.99,c:'Shirts',t:'',cl:[col.b,col.w],img:['images/p-6.jpg']}];
+{h:'muria-vest',n:'Muria Vest',p:3499,c:'Vests',t:'New',cl:[col.n,col.k],img:['images/p-1.jpg']},
+{h:'morae-shirt',n:'Morae Shirt',p:2000,c:'Shirts',t:'New',cl:[col.w,col.s],img:['images/p-2.jpg',]},
+{h:'mavi-vest',n:'Mavi Vest',p:2499,c:'Vests',t:'',cl:[col.k,col.n],img:['images/p-3.jpg']},
+{h:'matea-shirt',n:'Matea Shirt',p:4999,c:'Shirts',t:'',cl:[col.s,col.w],img:['images/p-4.jpg']},
+{h:'monia-dress',n:'Monia Dress',p:2800,c:'Dresses',t:'New',cl:[col.s,col.k],img:['images/p-5.jpg']},
+{h:'maeve-shirt',n:'Maeve Shirt',p:3599,c:'Shirts',t:'',cl:[col.b,col.w],img:['images/p-6.jpg']}];
 const CATS=[['Hijabs','images/cat-hijabs.jpg'],['Abayas','images/cat-abayas.jpg'],['Shirts','images/cat-shirts.jpg'],['Vests','images/cat-vests.jpg'],['Dresses','images/cat-dresses.jpg'],['Co-ords','images/cat-coords.jpg']].map(([n,img])=>({n,img}));
 const REELS=[{src:'',cap:'Styling the Morae Shirt'},{src:'',cap:'New arrivals drop'},{src:'',cap:'Behind the scenes'},{src:'',cap:'Monia Dress, 3 ways'}];
 const LINKS=[['New Arrivals','#new-arrivals'],['Categories','#categories'],['Reels','#reels'],['Sale','#sale'],['Our Story','#story']];
