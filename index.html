@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pakeeza Collection | Modest Fashion</title>
+<meta name="claude:search" content="Pakeeza Collection is an animated modest-fashion storefront in the style of Kith and H&M. Intro loader, big wordmark hero, pinned horizontal category scroll, product grid with hover swap, reels, product pages with page transitions, smooth scrolling and a bag drawer. Built with React, Tailwind and GSAP.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Jost:wght@300..600&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={theme:{extend:{colors:{bg:'var(--bg)',card:'var(--card)',ink:'var(--ink)',mut:'var(--mut)',line:'var(--line)',inv:'var(--inv)',invt:'var(--invt)',ph1:'var(--ph1)',ph2:'var(--ph2)',rib:'var(--rib)'},fontFamily:{d:['Bodoni Moda','Georgia','serif'],b:['Jost','Helvetica Neue','Arial','sans-serif']}}}}</script>
+<style>
+:root{--bg:#f5f5f6;--card:#e4e4e8;--ink:#0b0b0c;--mut:#65656c;--line:#d9d9de;--inv:#0b0b0c;--invt:#fff;--ph1:#e1e1e6;--ph2:#c1c1c8;--rib:#bcbcc1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--card:#222226;--ink:#f3f3f5;--mut:#9d9da6;--line:#2e2e33;--inv:#f3f3f5;--invt:#0b0b0c;--ph1:#2c2c32;--ph2:#3b3b43;--rib:#2b2b30;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121214;--card:#222226;--ink:#f3f3f5;--mut:#9d9da6;--line:#2e2e33;--inv:#f3f3f5;--invt:#0b0b0c;--ph1:#2c2c32;--ph2:#3b3b43;--rib:#2b2b30;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Jost,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:65;background:var(--bg)}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.mq{animation:mq 32s linear infinite}@keyframes mq{to{transform:translateX(-50%)}}
+@media(hover:hover){body,a,button{cursor:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>window.HERO='images/hero.png';
+const {useState,useEffect,useLayoutEffect,useRef}=React,html=htm.bind(React.createElement);
+gsap.registerPlugin(ScrollTrigger);
+let L=null;const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n); /* change currency here */
+/* PRODUCTS: add image URLs to img:[...]. Empty = placeholder. Swap for Shopify Storefront API data later. */
+const col={n:['Ink','#1f2a4a'],k:['Black','#161616'],w:['White','#f2f2f0'],s:['Sand','#cdb99c'],b:['Blue','#8da5c8']};
+const P=[
+{h:'muria-vest',n:'Muria Vest',p:12.99,c:'Vests',t:'New',cl:[col.n,col.k],img:['images/p-1.jpg']},
+{h:'morae-shirt',n:'Morae Shirt',p:25.99,c:'Shirts',t:'New',cl:[col.w,col.s],img:['images/p-2.jpg',]},
+{h:'mavi-vest',n:'Mavi Vest',p:12.99,c:'Vests',t:'',cl:[col.k,col.n],img:['images/p-3.jpg']},
+{h:'matea-shirt',n:'Matea Shirt',p:22.99,c:'Shirts',t:'',cl:[col.s,col.w],img:['images/p-4.jpg']},
+{h:'monia-dress',n:'Monia Dress',p:17.99,c:'Dresses',t:'New',cl:[col.s,col.k],img:['images/p-5.jpg']},
+{h:'maeve-shirt',n:'Maeve Shirt',p:32.99,c:'Shirts',t:'',cl:[col.b,col.w],img:['images/p-6.jpg']}];
+const CATS=[['Hijabs','images/cat-hijabs.jpg'],['Abayas','images/cat-abayas.jpg'],['Shirts','images/cat-shirts.jpg'],['Vests','images/cat-vests.jpg'],['Dresses','images/cat-dresses.jpg'],['Co-ords','images/cat-coords.jpg']].map(([n,img])=>({n,img}));
+const REELS=[{src:'',cap:'Styling the Morae Shirt'},{src:'',cap:'New arrivals drop'},{src:'',cap:'Behind the scenes'},{src:'',cap:'Monia Dress, 3 ways'}];
+const LINKS=[['New Arrivals','#new-arrivals'],['Categories','#categories'],['Reels','#reels'],['Sale','#sale'],['Our Story','#story']];
+const goTo=id=>{const el=id&&$(id);const o={offset:-70};el?(L?L.scrollTo(el,o):el.scrollIntoView({behavior:'smooth'})):(L?L.scrollTo(0):scrollTo({top:0,behavior:'smooth'}))};
+
+/* ---------- shared bits ---------- */
+const Ph=({l,s,i=0,c=''})=>s?html`<img src=${s} alt=${l} className=${'pi h-full w-full object-cover '+c}/>`:html`<div className=${'pi grid h-full w-full place-items-center bg-gradient-to-br from-ph1 to-ph2 p-3 text-center text-[11px] tracking-widest text-mut '+c} style=${{filter:'hue-rotate('+(i*0)+'deg)',backgroundImage:'linear-gradient('+(150+i*50)+'deg,var(--ph1),var(--ph2))'}}>Add photo<br/>${l}</div>`;
+const Img=({l,s,i,c=''})=>html`<div data-img data-v className=${'relative overflow-hidden '+c}><div className="pw absolute inset-x-0 -top-[8%] h-[116%]"><${Ph} l=${l} s=${s} i=${i}/></div></div>`;
+const Split=({t,c=''})=>html`<h2 data-split className=${c}>${t.split(' ').map((w,i)=>html`<span key=${i} className="inline-block overflow-hidden align-top pb-[.1em]"><span className="w inline-block">${w}</span>${'\u00a0'}</span>`)}</h2>`;
+function fx(ref){return gsap.context(()=>{
+ gsap.utils.toArray('[data-img]').forEach(el=>{
+  gsap.fromTo(el,{clipPath:'inset(14% 10% 14% 10% round 22px)'},{clipPath:'inset(0% 0% 0% 0% round 22px)',duration:1.4,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 92%'}});
+  gsap.fromTo(el.querySelector('.pw'),{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:el,scrub:true}})});
+ gsap.utils.toArray('[data-r]').forEach(el=>gsap.from(el,{y:50,opacity:0,duration:1.1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%'}}));
+ gsap.utils.toArray('[data-split]').forEach(el=>gsap.from(el.querySelectorAll('.w'),{yPercent:115,duration:1.2,stagger:.06,ease:'expo.out',scrollTrigger:{trigger:el,start:'top 88%'}}));
+ gsap.set('.pc',{opacity:0});
+ ScrollTrigger.batch('.pc',{start:'top 94%',once:true,onEnter:b=>gsap.fromTo(b,{y:60,opacity:0},{y:0,opacity:1,stagger:.1,duration:1,ease:'power3.out',overwrite:true})});
+ if($('sale'))gsap.to('.swp',{xPercent:-38,ease:'none',scrollTrigger:{trigger:'#sale',scrub:true,start:'top bottom',end:'bottom top'}});
+},ref)}
+const Card=({p,i,add})=>html`<article className="pc group"><a href=${'#p-'+p.h} data-v className="relative block aspect-[3/4] overflow-hidden rounded-[22px] bg-card">
+ ${p.t&&html`<span className="absolute left-3 top-3 z-10 rounded-full bg-bg px-3 py-0.5 text-[11px]">${p.t}</span>`}
+ <div className="absolute inset-0 transition-transform duration-[900ms] ease-out group-hover:scale-105"><${Ph} l=${p.n} s=${p.img[0]} i=${i}/></div>
+ <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"><${Ph} l=${p.n+' (alt view)'} s=${p.img[1]} i=${i+1}/></div></a>
+ <div className="flex items-center justify-between gap-2 px-1.5 pt-3"><a href=${'#p-'+p.h}><div className="font-d text-lg">${p.n}</div><div className="text-sm text-mut">${money(p.p)}</div></a>
+ <button onClick=${()=>add(p.h,'M',1)} aria-label=${'Add '+p.n+' to bag'} className="grid h-11 w-11 place-items-center rounded-full border border-line transition hover:bg-inv hover:text-invt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg></button></div></article>`;
+
+/* ---------- chrome ---------- */
+function Cursor(){const r=useRef();useEffect(()=>{if(!matchMedia('(hover:hover)').matches)return;gsap.set(r.current,{xPercent:-50,yPercent:-50,scale:.15});
+ const x=gsap.quickTo(r.current,'x',{duration:.35,ease:'power3'}),y=gsap.quickTo(r.current,'y',{duration:.35,ease:'power3'});
+ const mv=e=>{r.current.style.opacity=1;x(e.clientX);y(e.clientY)},ov=e=>gsap.to(r.current,{scale:e.target.closest('[data-v]')?1:.15,duration:.4,ease:'power3'});
+ addEventListener('mousemove',mv);addEventListener('mouseover',ov);return()=>{removeEventListener('mousemove',mv);removeEventListener('mouseover',ov)}},[]);
+ return html`<div ref=${r} style=${{opacity:0}} className="pointer-events-none fixed left-0 top-0 z-[90] grid h-24 w-24 place-items-center rounded-full bg-inv text-xs text-invt">View</div>`}
+function Loader({done}){const r=useRef(),n=useRef();useEffect(()=>{const o={v:0};gsap.timeline({onComplete:done}).to(o,{v:100,duration:1.8,ease:'power2.inOut',onUpdate:()=>n.current.textContent=Math.round(o.v)}).to('.ll',{yPercent:-115,duration:.7,stagger:.04,ease:'power3.in'},1.5).to(r.current,{yPercent:-100,duration:.9,ease:'expo.inOut'},'>-.1')},[]);
+ return html`<div ref=${r} className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-inv text-invt"><div className="flex overflow-hidden font-d text-[13vw] leading-none">${'PAKEEZA'.split('').map((l,i)=>html`<span key=${i} className="ll inline-block">${l}</span>`)}</div><div className="absolute bottom-6 right-[4vw] font-d text-5xl" ref=${n}>0</div></div>`}
+function Header({sc,hd,menu,setMenu,n,openCart}){return html`<header ref=${hd} className="fixed inset-x-0 top-0 z-[70] pt-[env(safe-area-inset-top)] transition-[background,border-color] duration-500" style=${{background:sc||menu?'color-mix(in srgb,var(--bg) 88%,transparent)':'transparent',backdropFilter:sc?'blur(12px)':'none',borderBottom:'1px solid '+(sc||menu?'var(--line)':'transparent')}}>
+ <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center px-[4vw]"><div className="flex items-center gap-4 text-xs"><button onClick=${()=>setMenu(!menu)} className="flex items-center gap-2"><svg width="18" height="12" viewBox="0 0 18 12" stroke="currentColor" strokeWidth="2"><path d=${menu?'M2 1l14 10M16 1L2 11':'M0 1h18M0 11h18'}/></svg>${menu?'Close':'Menu'}</button></div>
+ <div><a href="#" className="font-d text-xl font-semibold tracking-[.08em] md:hidden">PAKEEZA</a><nav className="hidden gap-9 text-[13px] md:flex">${LINKS.slice(0,4).map(l=>html`<a key=${l[0]} href=${l[1]} className="relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-ink after:transition-transform hover:after:scale-x-100">${l[0]}</a>`)}</nav></div>
+ <div className="flex justify-end"><button onClick=${openCart} className="flex items-center gap-2 text-xs" aria-label="Open bag"><span className="hidden sm:inline">My Cart</span><span className="grid h-6 min-w-6 place-items-center rounded-full bg-inv px-1.5 text-[11px] text-invt">${n}</span></button></div></div></header>`}
+function Menu({o,close}){const [q,setQ]=useState(''),res=q?P.filter(p=>(p.n+p.c).toLowerCase().includes(q.toLowerCase())):[];
+ return html`<div className="fixed inset-0 z-[60] overflow-auto bg-bg px-[4vw] pb-10 pt-24 transition-[clip-path] duration-[800ms] ease-[cubic-bezier(.76,0,.24,1)]" style=${{clipPath:o?'inset(0 0 0 0)':'inset(0 0 100% 0)',pointerEvents:o?'auto':'none'}}>
+ <input value=${q} onInput=${e=>setQ(e.target.value)} placeholder="Search shirts, vests, dresses" aria-label="Search" className="mb-8 w-full max-w-xl rounded-full border border-line bg-card px-6 py-3 text-ink outline-none"/>
+ ${q?(res.length?res.map(p=>html`<a key=${p.h} href=${'#p-'+p.h} onClick=${()=>{setQ('');close()}} className="block border-b border-line py-3 font-d text-3xl">${p.n} <span className="font-b text-base text-mut">${money(p.p)}</span></a>`):html`<p className="text-mut">No matches. Try another word.</p>`):
+ LINKS.map((x,i)=>html`<a key=${x[0]} href=${x[1]} onClick=${close} className="block font-d text-[clamp(38px,9vw,120px)] leading-[1.08] transition-all duration-700 hover:italic" style=${{transitionDelay:o?(350+i*70)+'ms':'0ms',transform:o?'none':'translateY(50px)',opacity:o?1:0}}>${x[0]}</a>`)}</div>`}
+function Cart({o,close,cart,upd,toast}){const t=cart.reduce((a,l)=>a+l.q*P.find(p=>p.h===l.h).p,0);
+ return html`<div><div onClick=${close} className=${'fixed inset-0 z-[75] bg-black/50 transition-opacity duration-300 '+(o?'opacity-100':'pointer-events-none opacity-0')}></div>
+ <aside aria-label="Shopping bag" className=${'fixed bottom-0 right-0 top-0 z-[76] flex w-[min(430px,100%)] flex-col bg-bg p-5 transition-transform duration-500 ease-[cubic-bezier(.76,0,.24,1)] '+(o?'translate-x-0':'translate-x-full')}><div className="flex items-center justify-between pt-[env(safe-area-inset-top)]"><h3 className="font-d text-3xl">Your bag</h3><button onClick=${close} aria-label="Close bag">✕</button></div>
+ <div className="my-4 flex-1 overflow-auto">${cart.length?cart.map((l,i)=>{const p=P.find(x=>x.h===l.h);return html`<div key=${i} className="grid grid-cols-[72px_1fr_auto] gap-3 border-b border-line py-3 text-sm"><div className="h-24 overflow-hidden rounded-xl"><${Ph} l=${p.n} s=${p.img[0]} i=${i}/></div><div><a href=${'#p-'+p.h} className="font-d text-base">${p.n}</a><div className="text-xs text-mut">Size ${l.s}</div><div className="mt-2 flex w-max items-center rounded-full border border-line"><button className="h-8 w-8" onClick=${()=>upd(i,-1)}>−</button><span className="w-5 text-center">${l.q}</span><button className="h-8 w-8" onClick=${()=>upd(i,1)}>+</button></div></div><b className="font-medium">${money(p.p*l.q)}</b></div>`}):html`<p className="py-16 text-center text-mut">Your bag is empty. Add something you love.</p>`}</div>
+ <div className="mb-4 flex justify-between font-d text-xl"><span>Subtotal</span><span>${money(t)}</span></div>
+ <button onClick=${()=>toast(cart.length?'Checkout connects to Shopify (cart.checkoutUrl).':'Your bag is empty.')} className="rounded-full bg-inv py-3.5 text-invt">Checkout</button></aside></div>`}
+
+/* ---------- home ---------- */
+function Hero({ready}){const r=useRef();
+ useLayoutEffect(()=>{const c=gsap.context(()=>{gsap.set('.hl',{yPercent:115});gsap.set('.rib',{strokeDashoffset:1});gsap.set('.mdl',{clipPath:'inset(100% 0 0 0)'});gsap.set('.hf',{opacity:0,y:24});
+  gsap.to('.hw',{yPercent:30,ease:'none',scrollTrigger:{trigger:r.current,scrub:true,start:'top top',end:'bottom top'}});gsap.to('.mdl',{yPercent:-6,ease:'none',scrollTrigger:{trigger:r.current,scrub:true,start:'top top',end:'bottom top'}})},r);return()=>c.revert()},[]);
+ useEffect(()=>{if(!ready)return;const c=gsap.context(()=>{gsap.timeline().to('.rib',{strokeDashoffset:0,duration:2.4,ease:'power2.inOut'},0).to('.hl',{yPercent:0,duration:1.5,stagger:.07,ease:'expo.out'},.1).to('.mdl',{clipPath:'inset(0% 0 0 0)',duration:1.6,ease:'expo.inOut'},.3).to('.hf',{opacity:1,y:0,duration:1,stagger:.12},1.1)},r);return()=>c.revert()},[ready]);
+ return html`<section ref=${r} className="relative h-[100svh] min-h-[560px] overflow-hidden bg-gradient-to-b from-card to-bg">
+ <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true"><path className="rib" pathLength="1" strokeDasharray="1" fill="none" stroke="var(--rib)" strokeWidth="90" d="M-60 480C260 120 780 30 1260 270"/></svg>
+ <div className="hw absolute inset-0 z-0 flex flex-col items-center justify-center pb-[10vh]"><h1 className="flex overflow-hidden font-d text-[clamp(56px,17vw,270px)] font-medium leading-[1.05]">${'PAKEEZA'.split('').map((l,i)=>html`<span key=${i} className="hl inline-block">${l}</span>`)}</h1><div className="hf -mt-1 pl-[.7em] text-[clamp(10px,1.3vw,15px)] tracking-[.7em]">COLLECTION</div></div>
+ <div className="mdl absolute inset-x-0 bottom-0 z-10 mx-auto h-[82%] w-[min(60vw,370px)] overflow-hidden rounded-t-[200px]" data-v><${Ph} l="Hero model photo" s=${window.HERO||''}/></div>
+ <a href="#new-arrivals" className="hf absolute bottom-8 left-[4vw] z-20 rounded-full bg-inv px-7 py-3 text-sm text-invt">Shop Now</a>
+ <p className="hf absolute bottom-8 right-[4vw] z-20 max-w-[170px] text-right text-[11px] leading-snug">Step into effortless elegance with Pakeeza.</p></section>`}
+function Cats({pick}){const r=useRef(),t=useRef();
+ useLayoutEffect(()=>{const c=gsap.context(()=>{const d=()=>Math.max(0,t.current.scrollWidth-innerWidth);gsap.to(t.current,{x:()=>-d(),ease:'none',scrollTrigger:{trigger:r.current,pin:true,scrub:.8,end:()=>'+='+d(),invalidateOnRefresh:true}})},r);return()=>c.revert()},[]);
+ return html`<section id="categories" ref=${r} className="flex h-screen flex-col justify-center overflow-hidden"><div className="mb-6 px-[4vw] pt-16"><${Split} t="Shop by category" c="font-d text-[clamp(32px,5vw,64px)] leading-none"/><p className="mt-2 max-w-md text-sm text-mut">Modest essentials for work, weekends and every occasion between. Keep scrolling.</p></div>
+ <div ref=${t} className="flex w-max gap-5 px-[4vw]">${CATS.map((c,i)=>html`<a key=${c.n} href="#new-arrivals" data-v onClick=${e=>{e.preventDefault();pick(c.n)}} className="group relative block h-[56vh] w-[72vw] overflow-hidden rounded-[22px] md:w-[27vw]"><div className="absolute inset-0 transition-transform duration-[900ms] group-hover:scale-105"><${Ph} l=${c.n} s=${c.img} i=${i}/></div><span className="absolute inset-x-4 bottom-4 flex justify-between rounded-full bg-bg px-5 py-2.5 font-d text-lg">${c.n}<i className="not-italic transition-transform group-hover:translate-x-1">→</i></span></a>`)}</div></section>`}
+function Home({ready,add}){const r=useRef(),[cat,setCat]=useState('All'),f=useRef(1);
+ useLayoutEffect(()=>{const c=fx(r);return()=>c.revert()},[]);
+ useEffect(()=>{if(f.current){f.current=0;return}gsap.fromTo('#ag .pc',{y:50,opacity:0},{y:0,opacity:1,stagger:.08,duration:.9,ease:'power3.out',overwrite:true})},[cat]);
+ const l=cat==='All'?P:P.filter(p=>p.c===cat),pick=n=>{setCat(n);goTo('new-arrivals')};
+ return html`<div ref=${r}><${Hero} ready=${ready}/>
+ <div className="overflow-hidden bg-inv py-3 text-invt"><div className="mq flex w-max whitespace-nowrap text-xs tracking-[.2em]">${[0,1].map(k=>['FREE DELIVERY OVER $75','NEW ARRIVALS EVERY WEEK','EASY 14-DAY RETURNS','MODEST FASHION, MADE WITH CARE'].map((s,i)=>html`<span key=${k+'-'+i} className="px-8">${s} ✦</span>`))}</div></div>
+ <${Cats} pick=${pick}/>
+ <section id="new-arrivals" className="px-[4vw] py-24"><div className="mb-10 text-center"><${Split} t="New Arrivals" c="font-d text-[clamp(34px,6vw,76px)] leading-none"/><p data-r className="mx-auto mt-3 max-w-md text-sm text-mut">Built to keep up with your day while keeping you looking your best.</p></div>
+ <div className="mb-10 flex flex-wrap justify-center gap-2">${['All',...CATS.map(c=>c.n)].map(c=>html`<button key=${c} onClick=${()=>setCat(c)} className=${'rounded-full border px-5 py-1.5 text-[13px] transition '+(cat===c?'border-inv bg-inv text-invt':'border-line')}>${c}</button>`)}</div>
+ <div id="ag" className="mx-auto grid max-w-[1400px] grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-7">${l.length?l.map((p,i)=>html`<${Card} key=${p.h} p=${p} i=${i} add=${add}/>`):html`<p className="col-span-full py-12 text-center text-mut">New ${cat.toLowerCase()} are landing soon.</p>`}</div></section>
+ <section id="reels" className="bg-inv px-[4vw] py-24 text-invt"><div className="mb-10 flex flex-wrap items-end justify-between gap-4"><${Split} t="Latest Reels" c="font-d text-[clamp(34px,6vw,76px)] leading-none"/><a href="#" className="rounded-full border border-current px-6 py-2.5 text-sm">Follow @pakeezacollection</a></div>
+ <div className="grid grid-cols-2 gap-4 md:grid-cols-4">${REELS.map((v,i)=>html`<a key=${i} href="#" data-r data-v onClick=${e=>e.preventDefault()} className="group relative block aspect-[9/16] overflow-hidden rounded-[22px] md:odd:translate-y-8"><div className="absolute inset-0 transition-transform duration-[900ms] group-hover:scale-105">${v.src?html`<video src=${v.src} muted loop playsInline autoPlay className="h-full w-full object-cover"></video>`:html`<${Ph} l=${'Reel '+(i+1)} i=${i}/>`}</div><span className="absolute inset-0 m-auto grid h-14 w-14 place-items-center rounded-full bg-white/90 text-black"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><em className="absolute bottom-3 left-4 text-xs not-italic text-white">${v.cap}</em></a>`)}</div></section>
+ <section id="sale" className="overflow-hidden py-24"><div className="swp w-max whitespace-nowrap font-d text-[20vw] leading-none">The Winter Edit ✦ Up to 30% off ✦ The Winter Edit ✦</div><div data-r className="mt-8 text-center"><a href="#new-arrivals" className="rounded-full bg-inv px-8 py-3.5 text-sm text-invt">Shop the sale</a></div></section>
+ <section id="story" className="grid items-center gap-10 px-[4vw] pb-24 md:grid-cols-2 md:gap-20"><${Img} l="Brand story photo" i=${1} c="aspect-[4/5] rounded-[22px]"/><div><${Split} t="Pakeeza means pure. Our clothes are made the same way." c="font-d text-[clamp(30px,4.2vw,56px)] leading-[1.1]"/><p data-r className="mt-6 max-w-md text-mut">Pakeeza Collection began with a simple idea: modest fashion should feel as good as it looks. Every piece is cut in breathable fabrics, finished with care and designed to layer through the seasons.</p></div></section>
+ <section className="px-[4vw] pb-24"><div className="grid gap-5 md:grid-cols-3">${[['The fabric is so soft and the fit is perfect.','Ayesha K.'],['Fast delivery and the shirt looks even better in person.','Maryam R.'],['My go-to store for modest everyday wear.','Sana A.']].map(q=>html`<div key=${q[1]} data-r className="rounded-[22px] border border-line p-7"><p className="mb-4 font-d text-xl italic leading-snug">“${q[0]}”</p><span className="text-xs text-mut">${q[1]}, verified buyer</span></div>`)}</div></section></div>`}
+
+/* ---------- product ---------- */
+function Product({p,add}){const r=useRef(),[s,setS]=useState('M'),[c,setC]=useState(0),[q,setQ]=useState(1),[ok,setOk]=useState(false);
+ useLayoutEffect(()=>{const x=fx(r);return()=>x.revert()},[]);
+ return html`<div ref=${r} className="px-[4vw] pb-24 pt-24 md:pt-28"><div className="mb-6 text-xs text-mut"><a href="#">Home</a> / <a href="#new-arrivals">${p.c}</a> / ${p.n}</div>
+ <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-16"><div className="grid grid-cols-2 gap-3">${[0,1,2,3].map(i=>html`<${Img} key=${i} l=${p.n+' photo '+(i+1)} s=${p.img[i]} i=${i} c=${'rounded-[22px] '+(i?'aspect-[3/4]':'col-span-2 aspect-[4/5]')}/>`)}</div>
+ <div className="lg:sticky lg:top-24 lg:self-start"><${Split} t=${p.n} c="font-d text-[clamp(38px,5vw,66px)] leading-none"/><div data-r className="mb-4 mt-3 font-d text-2xl">${money(p.p)}</div>
+ <p className="text-mut">The ${p.n} is cut in a soft, breathable fabric with a relaxed modest fit. Easy to layer, easy to wear from morning to evening.</p>
+ <div className="mb-2 mt-6 text-xs text-mut">Colour: ${p.cl[c][0]}</div><div className="flex gap-3">${p.cl.map((k,i)=>html`<button key=${i} onClick=${()=>setC(i)} aria-label=${k[0]} className=${'h-8 w-8 rounded-full border border-line '+(c===i?'outline outline-2 outline-offset-2 outline-ink':'')} style=${{background:k[1]}}></button>`)}</div>
+ <div className="mb-2 mt-6 text-xs text-mut">Size</div><div className="flex flex-wrap gap-2">${['XS','S','M','L','XL'].map(z=>html`<button key=${z} onClick=${()=>setS(z)} className=${'h-11 min-w-12 rounded-full border px-4 transition '+(s===z?'border-inv bg-inv text-invt':'border-line')}>${z}</button>`)}</div>
+ <div className="mt-7 flex gap-3"><div className="flex items-center rounded-full border border-line"><button className="h-12 w-11 text-lg" onClick=${()=>setQ(Math.max(1,q-1))} aria-label="Less">−</button><span className="w-6 text-center">${q}</span><button className="h-12 w-11 text-lg" onClick=${()=>setQ(q+1)} aria-label="More">+</button></div>
+ <button data-v onClick=${()=>{add(p.h,s,q);setOk(true);setTimeout(()=>setOk(false),1800)}} className="flex-1 rounded-full bg-inv py-3.5 text-invt transition-transform active:scale-95">${ok?'Added ✓':'Add to bag'}</button></div>
+ <div className="mt-8">${[['Details and fabric','Relaxed fit, soft woven fabric, button fastening. Model is 5’8” and wears size S.'],['Shipping and returns','Free delivery over $75. Returns accepted within 14 days in original condition.'],['Care','Machine wash cold on a gentle cycle. Iron on low heat.']].map((d,i)=>html`<details key=${i} open=${i===0} className="border-t border-line py-4 last:border-b"><summary className="cursor-pointer font-d text-lg">${d[0]}</summary><p className="mt-2 text-sm text-mut">${d[1]}</p></details>`)}</div></div></div>
+ <div className="mt-24"><${Split} t="You may also like" c="mb-10 text-center font-d text-[clamp(30px,5vw,60px)] leading-none"/><div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-7">${P.filter(x=>x.h!==p.h).slice(0,3).map((x,i)=>html`<${Card} key=${x.h} p=${x} i=${i} add=${add}/>`)}</div></div></div>`}
+
+function Footer({toast}){const r=useRef(),[em,setEm]=useState('');useLayoutEffect(()=>{const c=gsap.context(()=>gsap.from('.fw',{yPercent:60,opacity:0,duration:1.4,ease:'expo.out',scrollTrigger:{trigger:r.current,start:'top 75%'}}),r);return()=>c.revert()},[]);
+ return html`<footer ref=${r} className="overflow-hidden bg-inv px-[4vw] pt-16 text-invt"><div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr_1fr]"><div><h4 className="font-d text-3xl">Join the Pakeeza list</h4><p className="mt-2 text-sm opacity-70">Early access to drops and 10% off your first order.</p><div className="mt-5 flex max-w-md gap-2"><input value=${em} onInput=${e=>setEm(e.target.value)} type="email" placeholder="Your email" aria-label="Email" className="min-w-0 flex-1 rounded-full border border-current bg-transparent px-5 py-3 outline-none placeholder:opacity-50"/><button onClick=${()=>toast(/^\S+@\S+\.\S+$/.test(em)?'Thanks for subscribing!':'Enter a valid email address.')} className="rounded-full bg-invt px-6 text-inv">Subscribe</button></div></div>
+ ${[['Shop',['New Arrivals','Categories','Sale']],['Help',['Shipping','Returns','Size guide','Contact']],['Follow',['Instagram','TikTok','Facebook']]].map(c=>html`<div key=${c[0]}><h5 className="mb-3 font-d text-lg">${c[0]}</h5>${c[1].map(x=>html`<a key=${x} href="#" className="block py-0.5 text-sm opacity-70 hover:opacity-100">${x}</a>`)}</div>`)}</div>
+ <div className="fw select-none whitespace-nowrap pt-10 text-center font-d text-[19.5vw] leading-[.8]">PAKEEZA</div><div className="border-t border-current/30 py-4 text-xs opacity-60">© 2026 Pakeeza Collection. All rights reserved.</div></footer>`}
+
+function App(){const [route,setRoute]=useState(location.hash.slice(1)),[ready,setReady]=useState(false),[sc,setSc]=useState(false),[menu,setMenu]=useState(false),[open,setOpen]=useState(false),[msg,setMsg]=useState('');
+ const [cart,setCart]=useState(()=>{try{return JSON.parse(localStorage.getItem('pk2')||'[]')}catch(e){return[]}}),hd=useRef(),wp=useRef(),rt=useRef(route),tm=useRef(),prod=P.find(x=>'p-'+x.h===route);
+ useEffect(()=>{try{localStorage.setItem('pk2',JSON.stringify(cart))}catch(e){}},[cart]);
+ useEffect(()=>{L&&(menu||open?L.stop():L.start())},[menu,open]);
+ const toast=m=>{setMsg(m);clearTimeout(tm.current);tm.current=setTimeout(()=>setMsg(''),2400)};
+ const add=(h,s,q)=>{setCart(c=>{const x=c.find(l=>l.h===h&&l.s===s);return x?c.map(l=>l===x?{...l,q:l.q+q}:l):[...c,{h,s,q}]});setOpen(true)};
+ const upd=(i,d)=>setCart(c=>c.map((l,j)=>j===i?{...l,q:l.q+d}:l).filter(l=>l.q>0));
+ useEffect(()=>{const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm)gsap.defaults({duration:.01});
+  if(!rm&&window.Lenis){L=new Lenis();L.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>L.raf(t*1000));gsap.ticker.lagSmoothing(0)}
+  ScrollTrigger.create({start:0,end:'max',onUpdate:s=>{setSc(s.scroll()>40);gsap.to(hd.current,{yPercent:s.direction===1&&s.scroll()>400?-110:0,duration:.4,overwrite:true})}});
+  const hc=()=>{const h=location.hash.slice(1),was=rt.current.startsWith('p-'),is=h.startsWith('p-');setMenu(false);setOpen(false);
+   if(!was&&!is){goTo(h);rt.current=h;return}
+   gsap.timeline().set(wp.current,{yPercent:100,display:'grid'}).to(wp.current,{yPercent:0,duration:.55,ease:'power3.inOut',onComplete:()=>{rt.current=h;setRoute(h);L?L.scrollTo(0,{immediate:true}):scrollTo(0,0);setTimeout(()=>{ScrollTrigger.refresh();!is&&h&&goTo(h)},200)}}).to(wp.current,{yPercent:-100,duration:.6,ease:'power3.inOut',delay:.15}).set(wp.current,{display:'none'})};
+  addEventListener('hashchange',hc);return()=>removeEventListener('hashchange',hc)},[]);
+ return html`<div><${Cursor}/>${!ready&&html`<${Loader} done=${()=>setReady(true)}/>`}
+ <${Header} sc=${sc} hd=${hd} menu=${menu} setMenu=${setMenu} n=${cart.reduce((a,l)=>a+l.q,0)} openCart=${()=>setOpen(true)}/><${Menu} o=${menu} close=${()=>setMenu(false)}/>
+ <main>${prod?html`<${Product} key=${prod.h} p=${prod} add=${add}/>`:html`<${Home} ready=${ready} add=${add}/>`}</main><${Footer} toast=${toast}/>
+ <div ref=${wp} style=${{display:'none'}} className="fixed inset-0 z-[80] place-items-center bg-inv"><span className="font-d text-5xl text-invt">PAKEEZA</span></div>
+ <${Cart} o=${open} close=${()=>setOpen(false)} cart=${cart} upd=${upd} toast=${toast}/>
+ <div className=${'fixed bottom-6 left-1/2 z-[95] -translate-x-1/2 rounded-full bg-inv px-6 py-3 text-sm text-invt transition-all duration-300 '+(msg?'opacity-100':'pointer-events-none translate-y-4 opacity-0')}>${msg}</div></div>`}
+ReactDOM.createRoot($('root')).render(html`<${App}/>`);
+</script>
+</body>
+</html>
